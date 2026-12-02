@@ -1,17 +1,88 @@
+/* Pixel font for the blocky points popups */
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
 .App {
   text-align: center;
 }
 
-/*Use default react app header. It looks nice. :)*/
-.App-header {
+/* Full-screen layout: side panel on the left, play area filling the rest */
+.Game {
   background-color: #282c34;
   min-height: 100vh;
+  display: flex;
+  flex-direction: row;
+  color: white;
+}
+
+.SidePanel {
+  width: 380px;
+  flex-shrink: 0;
+  padding: 24px 16px;
+  box-sizing: border-box;
+  background-color: #21252b;
+  border-right: 2px solid #3a3f4b;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+}
+
+.points {
+  margin-bottom: 24px;
+}
+
+.points-label {
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #9da5b4;
+}
+
+.points-value {
+  font-size: 36px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Four columns: name | cost | times purchased | purchase button */
+.controls-grid {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 8px;
+  font-size: 15px;
+}
+
+.controls-header {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #9da5b4;
+}
+
+.control-count {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.control-button {
+  padding: 6px 10px;
+  cursor: pointer;
+}
+
+.PlayArea {
+  flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
+  padding: 24px;
+}
+
+.debug-info {
+  margin-top: 40px; /* Leaves room for the harvester track below the RainZone */
+  font-size: 14px;
+  color: #9da5b4;
 }
 
 .RainZone {
@@ -26,4 +97,245 @@
   height: 5px;
   background-color: white;
   position: absolute;
+}
+
+/* Outlined (unfilled) area that multiplies the value of blocks passing through it */
+.multiplier-zone {
+  position: absolute;
+  box-sizing: border-box; /* Border drawn inside the zone so the outline matches its hit area */
+  border: 2px solid;
+  opacity: 0.6;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: bold;
+}
+
+/* "+N" label shown where a block despawned. Centered on the block, floats up and fades out. */
+.points-popup {
+  position: absolute;
+  bottom: 4px;
+  transform: translateX(-50%);
+  font-family: "Press Start 2P", "Courier New", monospace;
+  font-size: 8px;
+  line-height: 1;
+  white-space: nowrap;
+  color: white;
+  pointer-events: none;
+  animation: points-popup-float 1s ease-out forwards; /* Keep in sync with POPUP_DURATION_MS */
+}
+
+@keyframes points-popup-float {
+  from {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -24px);
+  }
+}
+
+/* Cost column */
+.control-cost {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.control-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Automatic block generator: a downward-pointing triangle drawn with borders.
+   Width (20px) and height (12px) must match GENERATOR_WIDTH_PERCENT / GENERATOR_HEIGHT_PERCENT in App.js. */
+.generator {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 12px solid #61dafb;
+  pointer-events: none;
+}
+
+/* Firework shell ("seed"): small circle that fills like a pie chart (via inline conic-gradient) as blocks feed it */
+.seed {
+  position: absolute;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 2px solid #81c784;
+  pointer-events: none;
+}
+
+/* Bloom: outlined (unfilled) circular multiplier zone grown from a seed */
+.bloom {
+  position: absolute;
+  border-radius: 50%;
+  box-sizing: border-box; /* Border drawn inside the circle so the outline matches its hit area */
+  border: 2px solid;
+  opacity: 0.6;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.bloom-timer {
+  font-size: 0.7em;
+}
+
+/* Bouncer: horizontal panel near the bottom that sends falling blocks back up */
+.bouncer {
+  position: absolute;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+/* Player's spawner: same triangle as a generator, but sitting just above the RainZone's top border
+   (100% of the zone height plus the 2px border) so it points down into the play area. */
+.player-spawner {
+  position: absolute;
+  bottom: calc(100% + 2px);
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-top: 12px solid #ffffff;
+  pointer-events: none;
+}
+
+/* Plant: outlined plot along the bottom that stores points from blocks landing in it. Hold down to drain. */
+.plant {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid;
+  cursor: pointer;
+  user-select: none; /* Holding down to drain shouldn't start a text selection */
+}
+
+.plant:hover {
+  box-shadow: 0 0 6px #66bb6a;
+}
+
+/* Fill that grows upward from the bottom of the plot as it stores points */
+.plant-growth {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+/* Stored amount, centered in the plot */
+.plant-stored {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Press Start 2P", "Courier New", monospace;
+  font-size: 8px;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Harvester: a red upward triangle on a cart box, riding a track just below the RainZone's bottom border.
+   Width (30px) must match HARVESTER_WIDTH_PERCENT in App.js. */
+.harvester {
+  position: absolute;
+  top: calc(100% + 4px);
+  width: 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.harvester-triangle {
+  width: 0;
+  height: 0;
+  border-left: 10px solid transparent;
+  border-right: 10px solid transparent;
+  border-bottom: 12px solid #e53935;
+}
+
+/* Cart box showing how much the harvester is carrying */
+.harvester-body {
+  position: relative;
+  box-sizing: border-box;
+  width: 30px;
+  height: 16px;
+  border: 2px solid #e53935;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: "Press Start 2P", "Courier New", monospace;
+  font-size: 6px;
+  color: #e53935;
+}
+
+/* Fill that rises inside the harvester's box as it collects cargo, matching the plants' growth fill */
+.harvester-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: #e53935;
+  opacity: 0.35;
+}
+
+/* Keep the cargo number above the fill */
+.harvester-cargo {
+  position: relative;
+}
+
+/* Debug button pinned to the bottom-left of the side panel */
+.debug-button {
+  margin-top: auto;
+  align-self: flex-start;
+  padding: 4px 8px;
+  font-size: 12px;
+  color: #9da5b4;
+  background: transparent;
+  border: 1px dashed #9da5b4;
+  cursor: pointer;
+}
+
+/* Research panel: same look as the left-hand panel, mirrored onto the right edge */
+.ResearchPanel {
+  border-right: none;
+  border-left: 2px solid #3a3f4b;
+}
+
+/* Small line under an item name describing its current effect */
+.control-description {
+  font-size: 11px;
+  color: #9da5b4;
+}
+
+/* Research harvester: same cart shape as the harvester, recolored purple */
+.research-harvester .harvester-triangle {
+  border-bottom-color: #9575cd;
+}
+
+.research-harvester .harvester-body {
+  border-color: #9575cd;
+  color: #9575cd;
+}
+
+.research-harvester .harvester-fill {
+  background-color: #9575cd;
+}
+
+/* Blocks lying on the floor waiting for the research harvester: slightly dimmed */
+.debris {
+  opacity: 0.7;
 }
