@@ -80,7 +80,7 @@
 }
 
 .debug-info {
-  margin-top: 40px; /* Leaves room for the harvester track below the RainZone */
+  margin-top: 130px; /* Leaves room for the harvester track below the RainZone (cart boxes grow with capacity) */
   font-size: 14px;
   color: #9da5b4;
 }
@@ -248,7 +248,8 @@
 }
 
 /* Harvester: a red upward triangle on a cart box, riding a track just below the RainZone's bottom border.
-   Width (30px) must match HARVESTER_WIDTH_PERCENT in App.js. */
+   The box's height is multiplied by --box-scale (set inline from the cart's capacity; 1 = base size).
+   Width (30px) must match HARVESTER_WIDTH_PERCENT in src/elements/harvester.js. */
 .harvester {
   position: absolute;
   top: calc(100% + 4px);
@@ -272,7 +273,7 @@
   position: relative;
   box-sizing: border-box;
   width: 30px;
-  height: 16px;
+  height: calc(16px * var(--box-scale, 1));
   border: 2px solid #e53935;
   display: flex;
   align-items: center;

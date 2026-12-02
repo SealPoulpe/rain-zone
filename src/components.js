@@ -13,6 +13,7 @@ import {
   bloomRadius,
   bloomSecondsLeft,
 } from "./elements/firework";
+import { cartBoxScaleFor } from "./elements/harvester";
 import { PLANT_CAPACITY, PLANT_COLOR } from "./elements/plant";
 import { RESEARCH_HARVESTER_CAPACITY } from "./elements/researchHarvester";
 
@@ -151,8 +152,9 @@ export const Plant = ({ plant, onDrainStart, onDrainStop }) => {
 
 // Harvester: red upward triangle on a box showing its cargo, sitting just below the RainZone.
 // The box fills from the bottom as cargo is collected, like a plant's growth fill.
+// The box gets taller with the cart's capacity.
 export const Harvester = ({ harvester, capacity }) => (
-  <div className="harvester" style={{ left: `${harvester.xPercent}%` }}>
+  <div className="harvester" style={{ left: `${harvester.xPercent}%`, "--box-scale": cartBoxScaleFor(capacity) }}>
     <div className="harvester-triangle" />
     <div className="harvester-body">
       <div className="harvester-fill" style={{ height: `${(harvester.cargo / capacity) * 100}%` }} />

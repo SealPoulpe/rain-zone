@@ -8,6 +8,10 @@ const HARVESTER_SPEED = 0.3;              // Percent of the RainZone per tick
 export const HARVESTER_CAPACITY = 20;     // Most cargo a harvester can carry, before Harvester Capacity research
 const HARVESTER_DEPOT_X = 0;              // Where harvesters unload: the left edge of the play area
 
+// The cart's box gets taller in proportion to its capacity (2x the capacity = 2x the height); its width
+// and triangle stay the same. Applied via the --box-scale CSS variable.
+export const cartBoxScaleFor = (capacity) => capacity / HARVESTER_CAPACITY;
+
 export const createHarvester = (id) => ({
   id,
   xPercent: HARVESTER_DEPOT_X,

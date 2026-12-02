@@ -24,7 +24,7 @@ export const SEED_COLOR = "#81c784";
 
 const BLOOM_RADIUS_PERCENT = 12;            // 120px diameter in the 500px RainZone
 export const BLOOM_MULTIPLIER = 5;          // Before Firework Multiplier research
-const BLOOM_GROW_MS = 5000;                 // Time to expand from seed size to full size
+const BLOOM_GROW_MS = 500;                  // Time to burst out from seed size to full size (eased out)
 const BLOOM_DURATION_MS = 30000;            // Time spent at full size, after growing
 const BLOOM_COLOR = "#f06292";
 const BLOOM_SHRINK_PER_HIT = 0.1;           // Each block boosted shrinks the bloom by 10% of its full size
@@ -97,9 +97,11 @@ export const createBloom = (seed, nowMs, multiplier) => ({
   vanishingAt: null,   // Set on the final hit; the bloom shrinks away and is removed after BLOOM_VANISH_MS
 });
 
-// Current radius of a bloom from growth alone: linear from seed radius to full radius during BLOOM_GROW_MS.
+// Current radius of a bloom from growth alone: bursts from seed radius to full radius over BLOOM_GROW_MS,
+// fast at first and settling at the end (cubic ease-out).
 export const bloomRadius = (bloom, nowMs) => {
-  const growth = Math.min(Math.max((nowMs - bloom.startedAt) / BLOOM_GROW_MS, 0), 1);
+  const t = Math.min(Math.max((nowMs - bloom.startedAt) / BLOOM_GROW_MS, 0), 1);
+  const growth = 1 - (1 - t) ** 3;
   return SEED_RADIUS_PERCENT + (BLOOM_RADIUS_PERCENT - SEED_RADIUS_PERCENT) * growth;
 };
 
